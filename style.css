@@ -21,9 +21,11 @@
 @media(max-width:600px){.map-board>img{aspect-ratio:1.25/1}.map-legend{max-width:210px}.map-legend small{display:none}}
 main{padding-top:var(--header-height)}
 footer .footer-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem 2rem;align-items:start;overflow-wrap:anywhere;font-size:16px;line-height:1.5}
-footer .footer-grid>div{display:grid;gap:.7rem}
-footer .footer-grid img{width:56px;height:56px;object-fit:contain;object-position:left center}
-footer .footer-grid p{margin:15px 0 0}
+footer .footer-contact{display:grid;gap:.7rem}
+footer .footer-grid img{display:block;width:56px;height:56px;object-fit:contain;object-position:left center}
+footer .footer-brand{display:grid;gap:8px}
+footer .footer-brand p{margin:0}
+footer .footer-brand p+p{color:#9eb1a3}
 footer .footer-grid b{color:#d8f095;font-weight:400}
 footer .footer-nav{display:grid;align-items:start;gap:.7rem}footer .footer-nav a{color:#d9e5db;text-decoration:none}footer .footer-nav a:hover{text-decoration:underline}footer .cta-link{color:#d8f095;font-weight:400}footer .footer-contact span{color:#9eb1a3;line-height:1.5}
 footer .footer-credit {
