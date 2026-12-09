@@ -20,18 +20,50 @@
 @media(max-width:900px){.territory-copy{grid-template-columns:1fr}.territory-grid{grid-template-columns:1fr}.map-board .pin{display:none}}
 @media(max-width:600px){.map-board>img{aspect-ratio:1.25/1}.map-legend{max-width:210px}.map-legend small{display:none}}
 main{padding-top:var(--header-height)}
-footer .footer-grid{display:grid;grid-template-columns:1.2fr .7fr .9fr;gap:3rem;align-items:start}
+footer .footer-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem 2rem;align-items:start;overflow-wrap:anywhere;font-size:16px;line-height:1.5}
 footer .footer-grid>div{display:grid;gap:.7rem}
 footer .footer-grid img{width:56px;height:56px;object-fit:contain;object-position:left center}
-footer .footer-grid p{margin:0;line-height:1.5}
-footer .footer-grid b{color:#d8f095}
-footer .footer-nav{display:grid;align-items:start;gap:.7rem}footer .footer-nav a{color:#d9e5db;text-decoration:none}footer .footer-nav a:hover{text-decoration:underline}footer .cta-link{color:#d8f095}footer .footer-contact span{color:#9eb1a3;line-height:1.5}
-footer .copyright{margin-top:2rem;padding-top:1rem;border-top:1px solid #ffffff1f;font-size:.8rem;color:#9eb1a3}
-@media(max-width:900px){footer .footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem}}
-@media(max-width:700px){footer .footer-grid{grid-template-columns:1fr}}
+footer .footer-grid p{margin:15px 0 0}
+footer .footer-grid b{color:#d8f095;font-weight:400}
+footer .footer-nav{display:grid;align-items:start;gap:.7rem}footer .footer-nav a{color:#d9e5db;text-decoration:none}footer .footer-nav a:hover{text-decoration:underline}footer .cta-link{color:#d8f095;font-weight:400}footer .footer-contact span{color:#9eb1a3;line-height:1.5}
+footer .footer-credit {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: .5rem 1rem;
+  margin-top: 1.3rem;
+  padding-top: 1rem;
+  border-top: 1px solid #ffffff1f;
+  color: #9eb1a3;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+footer .footer-credit p { margin: 0; }
+footer .footer-credit a {
+  color: inherit;
+  justify-self: end;
+  text-align: right;
+  text-decoration: none;
+  transition: color 200ms ease;
+}
+footer .footer-credit a:hover { color: #c1d1c6; }
+footer .footer-credit a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+@media (max-width: 767px) {
+  footer .footer-grid, footer .footer-credit { grid-template-columns: minmax(0, 1fr); }
+  footer .footer-credit { text-align: center; }
+  footer .footer-credit a { justify-self: center; text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  footer .footer-credit a { transition: none; }
+}
 @media(max-width:600px){.cards article{min-height:0}.cards p{min-height:0}}
 /* Links jurídicos: destaque discreto, restrito ao rodapé. */
-footer .footer-contact .footer-legal-link{font-size:13px;font-weight:400;color:#fff;line-height:1.5;text-decoration:none}
+footer .footer-contact .footer-legal-link{font-weight:400;color:#fff;line-height:1.5;text-decoration:none}
 footer .footer-contact .footer-legal-link:hover{text-decoration:none}
 footer .footer-contact .footer-legal-link:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 
@@ -43,7 +75,7 @@ footer .footer-contact .footer-legal-link:focus-visible{outline:2px solid curren
 
 /* Padrão visual das colunas do rodapé. */
 footer .footer-nav a:first-of-type{color:#d8f095;font-weight:800}
-footer .footer-nav a:not(:first-of-type){font-size:13px;font-weight:400;color:#fff;text-decoration:none}
+footer .footer-nav a:not(:first-of-type){font-weight:400;color:#fff;text-decoration:none}
 footer .footer-nav a:not(:first-of-type):hover{text-decoration:none}
 
 .hero > .hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
@@ -279,35 +311,6 @@ body.geniagro-v2:has(> main > :is(#oportunidades, #vitrine-venda)) > main > #com
 body.geniagro-v2:has(> main > :is(#oportunidades, #vitrine-venda)) > main > #manifesto blockquote { font: 400 clamp(35px, 3.35vw, 46px)/1.06 Georgia, serif; letter-spacing: -2px; }
 body.geniagro-v2:has(> main > :is(#oportunidades, #vitrine-venda)) > main > #manifesto p { font: 400 14px/1.65 Arial, sans-serif; margin: 25px auto 0; }
 body.geniagro-v2:has(> main > :is(#oportunidades, #vitrine-venda)) > main > #manifesto .cta-link { font: 700 14px/1.4 Arial, sans-serif; margin-top: 28px; }
-body > footer .footer-grid p { font: 400 10px/1.65 Arial, sans-serif; margin-top: 15px; }
-body > footer .footer-grid :is(b, a:not(:has(img))) { font: 400 11px/1.65 Arial, sans-serif; }
-body > footer .copyright {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: .5rem 1rem;
-  font: 400 13px/24px Arial, sans-serif;
-}
-body > footer .copyright > a {
-  color: inherit;
-  text-decoration: none;
-  transition: color 200ms ease;
-}
-body > footer .copyright > a:hover { color: #c1d1c6; }
-body > footer .copyright > a:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 3px;
-}
-@media (max-width: 700px) {
-  body > footer .copyright {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  body > footer .copyright > a { transition: none; }
-}
 @media (max-width: 700px) {
   body.geniagro-v2:has(> main > #oportunidades) > main > :is(.hero, #beneficios, #como-funciona) .eyebrow { font-size: 9px; letter-spacing: 1.5px; margin-bottom: 20px; }
   body.geniagro-v2:has(> main > #oportunidades) > main > .hero h1 { letter-spacing: -2.5px; }
