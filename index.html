@@ -32,10 +32,10 @@
     }
   </script>
   <link rel="icon" type="image/png" href="assets/icon.png">
-  <link rel="stylesheet" href="style.css?v=20261209-rodape-v3">
-  <script src="mobile-nav.js" defer></script>
-  <link rel="stylesheet" href="modal/modal.css">
-  <script src="modal/modal.js?v=20261123-obs-v1" defer></script>
+  <link rel="stylesheet" href="style.css?v=20261230-release-v1">
+  <script src="mobile-nav.js?v=20261230-release-v1" defer></script>
+  <link rel="stylesheet" href="modal/modal.css?v=20261230-release-v1">
+  <script src="modal/modal.js?v=20261230-release-v1" defer></script>
   <script async src="https://aflorsa.com.br/analytics.js" data-asset="geniagro_lp"></script>
 </head>
 <body class="geniagro-v2">
@@ -78,7 +78,7 @@
 
     <section id="oportunidades" class="wrap intro">
       <h2>O que você procura?</h2>
-      <p class="vitrine-orientacao">Selecione uma categoria, informe o que procura e nossa equipe analisará sua solicitação.</p>
+      <p class="vitrine-orientacao">Selecione uma categoria de produto ou serviço e informe sua necessidade. Nossa equipe analisará sua solicitação.</p>
       <div class="cards">
         <article>
           <button class="category-card" type="button" data-geniagro-modal="Compra" data-geniagro-product-category="Hortaliças e legumes" aria-haspopup="dialog" aria-controls="geniagroModal">
@@ -122,6 +122,43 @@
             <span class="category-arrow" aria-hidden="true">↗</span>
           </button>
         </article>
+        <h3 id="servicos" class="vitrine-divisor">Serviços</h3>
+        <article>
+          <button class="category-card" type="button" data-geniagro-service="Compra" data-geniagro-service-category="Torrefação" aria-haspopup="dialog" aria-controls="geniagroModal" disabled>
+            <span class="category-illustration" aria-hidden="true"><img src="assets/torrefacao.webp" alt=""></span>
+            <span class="category-title">Torrefação</span>
+            <span class="category-arrow" aria-hidden="true">↗</span>
+          </button>
+        </article>
+        <article>
+          <button class="category-card" type="button" data-geniagro-service="Compra" data-geniagro-service-category="Educação e capacitação" aria-haspopup="dialog" aria-controls="geniagroModal" disabled>
+            <span class="category-illustration" aria-hidden="true"><img src="assets/educacao-capacitacao.webp" alt=""></span>
+            <span class="category-title">Educação e capacitação</span>
+            <span class="category-arrow" aria-hidden="true">↗</span>
+          </button>
+        </article>
+        <article>
+          <button class="category-card" type="button" data-geniagro-service="Compra" data-geniagro-service-category="Outros serviços" aria-haspopup="dialog" aria-controls="geniagroModal" disabled>
+            <span class="category-illustration" aria-hidden="true"><img src="assets/outros-servicos.webp" alt=""></span>
+            <span class="category-title">Outros serviços</span>
+            <span class="category-arrow" aria-hidden="true">↗</span>
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <section class="vitrine-institucional" aria-labelledby="vitrine-institucional-titulo">
+      <div class="wrap vitrine-institucional-conteudo">
+        <svg class="vitrine-institucional-icone" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <circle cx="10" cy="9" r="3.5"/>
+          <circle cx="22" cy="9" r="3.5"/>
+          <path d="M3.5 21v-1a6.5 6.5 0 0 1 10.5-5.1M28.5 21v-1A6.5 6.5 0 0 0 18 14.9M13.5 18.5H12a3 3 0 0 0 0 6h4m2.5-6H20a3 3 0 0 1 0 6h-1.5M13 21.5h6"/>
+        </svg>
+        <div>
+          <h3 id="vitrine-institucional-titulo">Instituições sem fins lucrativos</h3>
+          <p>Conecte sua instituição à GENIAGRO e explore oportunidades de cooperação.</p>
+        </div>
+        <button class="cta-link cta-link-secondary" type="button" data-geniagro-institution aria-haspopup="dialog" aria-controls="geniagroModal" disabled>Cadastrar instituição ↗</button>
       </div>
     </section>
 
@@ -170,7 +207,7 @@
           <article>
             <b>01</b>
             <h3>Conte o que precisa</h3>
-            <p>Informe os produtos, quantidades e local de entrega.</p>
+            <p>Informe o produto ou serviço que procura e os detalhes solicitados. Instituições sem fins lucrativos podem se cadastrar sem intenção de compra ou venda.</p>
           </article>
           <article>
             <b>02</b>
@@ -252,34 +289,45 @@
           <div class="mfield"><label for="gEmail">E-mail *</label><input class="efield" type="email" id="gEmail" name="email" autocomplete="email" inputmode="email" required></div>
           <div class="mfield"><label for="gContato">Telefone / WhatsApp *</label><input class="efield" type="tel" id="gContato" name="contato" autocomplete="tel-national" inputmode="tel" placeholder="19 99999 0000" required></div>
         </div>
-        <div class="msec" id="gComercialTitle">Sobre a compra</div>
-        <div class="mgrid">
-          <div class="mfield"><div class="solicitation-label"><div class="solicitation-label-head"><label for="gProduto">Categoria principal do produto *</label><button class="solicitation-help-toggle" id="gCategoriaHelpToggle" type="button" aria-label="Mostrar instruções para a categoria principal" aria-expanded="false" aria-controls="gCategoriaHelp" aria-describedby="gCategoriaHelp">ⓘ</button></div><p class="field-help solicitation-tooltip" id="gCategoriaHelp" role="tooltip" hidden>Selecione a categoria predominante. Você pode incluir produtos de outras categorias.</p></div><select class="efield esel" id="gProduto" name="produto_servico" aria-describedby="gCategoriaHelp" required><option value="">Selecione</option><option>Hortaliças e legumes</option><option>Frutas</option><option>Ovos, leite e derivados</option><option>Outros produtos rurais</option><option>Máquinas e equipamentos</option><option>Insumos agrícolas</option></select></div>
-          <div class="mfield"><label for="gTipo">Frequência *</label><select class="efield esel" id="gTipo" name="tipo_negocio" required><option value="">Selecione</option><option>Pontual</option><option>Recorrente</option></select></div>
-        </div>
-        <div id="gEntregaSection" hidden>
-          <div class="msec">Entrega e frete</div>
+        <div id="gInstitutionalIntent" hidden>
+          <div class="msec">Intenção comercial (opcional)</div>
           <div class="mgrid">
-            <div class="mfield"><label for="gEntrega">Realiza entrega? *</label><select class="efield esel" id="gEntrega" disabled><option value="">Selecione</option><option>Sim</option><option>Não</option></select></div>
-            <div class="mfield" hidden><label for="gSiteRede">Site ou rede social (opcional)</label><input class="efield" type="text" id="gSiteRede" disabled></div>
-            <div class="mfield" hidden><label for="gRegiaoEntrega">Região de entrega *</label><input class="efield" id="gRegiaoEntrega" disabled></div>
-            <div class="mfield" hidden><label for="gFrete">Condição do frete *</label><select class="efield esel" id="gFrete" disabled><option value="">Selecione</option><option>Incluso no preço</option><option>Cobrado à parte</option><option>A combinar</option></select></div>
+            <div class="mfield"><label for="gIntencao">Como deseja se relacionar com a Geniagro?</label><select class="efield esel" id="gIntencao" disabled><option value="">Apenas cadastro institucional</option><option value="Compra">Quero comprar</option><option value="Venda">Quero vender</option></select></div>
+            <div class="mfield" hidden><label for="gTipoItem">Produto ou serviço *</label><select class="efield esel" id="gTipoItem" disabled><option value="product">Produto</option><option value="service">Serviço</option></select></div>
           </div>
         </div>
-        <div class="msec">Lista de produtos</div>
-        <div id="gProductList" class="product-list">
-          <div class="product-row" data-product-row>
-            <div class="product-grid">
-              <div class="mfield"><label for="gProdutoNome">Produto *</label><input class="efield" id="gProdutoNome" data-product-field="name" required></div>
-              <div class="mfield"><label for="gQuantidade">Quantidade *</label><input class="efield" type="number" id="gQuantidade" data-product-field="quantity" inputmode="decimal" min="0" step="any" required></div>
-              <div class="mfield"><label for="gUnidade">Unidade *</label><select class="efield esel" id="gUnidade" data-product-field="unit" required><option value="">Selecione</option><option>kg</option><option>toneladas</option><option>sacas</option><option>litros</option><option>unidades</option><option>m³</option><option>Outro</option></select></div>
-              <div class="mfield product-price" hidden><div class="solicitation-label"><div class="solicitation-label-head"><label for="gPreco">Preço por unidade (R$) *</label><button class="solicitation-help-toggle" id="gPrecoHelpToggle" type="button" aria-label="Mostrar instruções para o preço por unidade" aria-expanded="false" aria-controls="gPrecoHelp" aria-describedby="gPrecoHelp">ⓘ</button></div><p class="field-help solicitation-tooltip" id="gPrecoHelp" role="tooltip" hidden>Se variar, informe um valor médio ou praticado hoje.</p></div><input class="efield" type="text" id="gPreco" data-product-field="price" inputmode="numeric" placeholder="R$ 0,00" aria-describedby="gPrecoHelp" disabled></div>
-              <button class="product-remove" type="button" aria-label="Excluir produto adicional" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 11v5m4-5v5" /></svg></button>
+        <fieldset class="commercial-fields" id="gComercialSection" aria-labelledby="gComercialTitle">
+          <div class="msec" id="gComercialTitle">Sobre a compra</div>
+          <div class="mgrid">
+            <div class="mfield"><div class="solicitation-label"><div class="solicitation-label-head"><label for="gProduto">Categoria principal do produto *</label><button class="solicitation-help-toggle" id="gCategoriaHelpToggle" type="button" aria-label="Mostrar instruções para a categoria principal" aria-expanded="false" aria-controls="gCategoriaHelp" aria-describedby="gCategoriaHelp">ⓘ</button></div><p class="field-help solicitation-tooltip" id="gCategoriaHelp" role="tooltip" hidden>Selecione a categoria predominante. Você pode incluir produtos de outras categorias.</p></div><select class="efield esel" id="gProduto" name="produto_servico" aria-describedby="gCategoriaHelp" required><option value="">Selecione</option><option>Hortaliças e legumes</option><option>Frutas</option><option>Ovos, leite e derivados</option><option>Outros produtos rurais</option><option>Máquinas e equipamentos</option><option>Insumos agrícolas</option></select></div>
+            <div class="mfield"><label for="gTipo">Frequência *</label><select class="efield esel" id="gTipo" name="tipo_negocio" required><option value="">Selecione</option><option>Pontual</option><option>Recorrente</option></select></div>
+          </div>
+          <div id="gEntregaSection" hidden>
+            <div class="msec">Entrega e frete</div>
+            <div class="mgrid">
+              <div class="mfield"><label for="gEntrega">Realiza entrega? *</label><select class="efield esel" id="gEntrega" disabled><option value="">Selecione</option><option>Sim</option><option>Não</option></select></div>
+              <div class="mfield" hidden><label for="gSiteRede">Site ou rede social (opcional)</label><input class="efield" type="text" id="gSiteRede" disabled></div>
+              <div class="mfield" hidden><label for="gRegiaoEntrega">Região de entrega *</label><input class="efield" id="gRegiaoEntrega" disabled></div>
+              <div class="mfield" hidden><label for="gFrete">Condição do frete *</label><select class="efield esel" id="gFrete" disabled><option value="">Selecione</option><option>Incluso no preço</option><option>Cobrado à parte</option><option>A combinar</option></select></div>
             </div>
           </div>
-        </div>
-        <div class="product-actions"><p class="required-note">* Obrigatórios</p><button class="product-add" id="gAddProduct" type="button">Adicionar produto</button></div>
-        <div class="mfield"><div class="solicitation-label"><div class="solicitation-label-head"><label for="gSolicitacao">Observações adicionais (opcional)</label><button class="solicitation-help-toggle" id="gSolicitacaoHelpToggle" type="button" aria-label="Mostrar instruções para as observações adicionais" aria-expanded="false" aria-controls="gSolicitacaoHelp" aria-describedby="gSolicitacaoHelp">ⓘ</button></div><p class="field-help solicitation-tooltip" id="gSolicitacaoHelp" role="tooltip" hidden>Informe características, especificações ou condições comerciais, se necessário.</p></div><textarea class="etarea" id="gSolicitacao" name="campo_pers_01" rows="4" aria-describedby="gSolicitacaoHelp"></textarea></div>
+          <div class="msec" id="gListaTitle">Lista de produtos</div>
+          <div id="gProductList" class="product-list">
+            <div class="product-row" data-product-row>
+              <div class="product-grid">
+                <div class="mfield"><label for="gProdutoNome">Produto *</label><input class="efield" id="gProdutoNome" data-product-field="name" required></div>
+                <div class="mfield" hidden><label for="gMedicao">Quantidade e unidade *</label><select class="efield esel" id="gMedicao" data-product-field="measurement" disabled><option value="">Selecione</option><option value="nao-se-aplica">Não se aplica</option><option value="incluir">Informar quantidade e unidade</option></select></div>
+                <div class="mfield"><label for="gQuantidade">Quantidade *</label><input class="efield" type="number" id="gQuantidade" data-product-field="quantity" inputmode="decimal" min="0" step="any" required></div>
+                <div class="mfield"><label for="gUnidade">Unidade *</label><select class="efield esel" id="gUnidade" data-product-field="unit" required><option value="">Selecione</option><option>kg</option><option>toneladas</option><option>sacas</option><option>litros</option><option>unidades</option><option>m³</option><option>Outro</option></select></div>
+                <div class="mfield" hidden><label for="gTipoValor">Valor do serviço *</label><select class="efield esel" id="gTipoValor" data-product-field="pricing" disabled><option value="">Selecione</option><option value="valor">Informar valor</option><option value="consulta">Sob consulta</option></select></div>
+                <div class="mfield product-price" hidden><div class="solicitation-label"><div class="solicitation-label-head"><label for="gPreco">Preço por unidade (R$) *</label><button class="solicitation-help-toggle" id="gPrecoHelpToggle" type="button" aria-label="Mostrar instruções para o preço por unidade" aria-expanded="false" aria-controls="gPrecoHelp" aria-describedby="gPrecoHelp">ⓘ</button></div><p class="field-help solicitation-tooltip" id="gPrecoHelp" role="tooltip" hidden>Se variar, informe um valor médio ou praticado hoje.</p></div><input class="efield" type="text" id="gPreco" data-product-field="price" inputmode="numeric" placeholder="R$ 0,00" aria-describedby="gPrecoHelp" disabled></div>
+                <button class="product-remove" type="button" aria-label="Excluir produto adicional" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 11v5m4-5v5" /></svg></button>
+              </div>
+            </div>
+          </div>
+          <div class="product-actions"><p class="required-note">* Obrigatórios</p><button class="product-add" id="gAddProduct" type="button">Adicionar produto</button></div>
+          <div class="mfield"><div class="solicitation-label"><div class="solicitation-label-head"><label for="gSolicitacao">Observações adicionais (opcional)</label><button class="solicitation-help-toggle" id="gSolicitacaoHelpToggle" type="button" aria-label="Mostrar instruções para as observações adicionais" aria-expanded="false" aria-controls="gSolicitacaoHelp" aria-describedby="gSolicitacaoHelp">ⓘ</button></div><p class="field-help solicitation-tooltip" id="gSolicitacaoHelp" role="tooltip" hidden>Informe características, especificações ou condições comerciais, se necessário.</p></div><textarea class="etarea" id="gSolicitacao" name="campo_pers_01" rows="4" aria-describedby="gSolicitacaoHelp"></textarea></div>
+        </fieldset>
       </div>
       <div class="save-bar">
         <div><p class="consent-note">Ao enviar, autorizo o uso dos meus dados para atender à solicitação e contato, conforme o <a href="privacidade/index.html" target="_blank" rel="noopener noreferrer">Aviso de Privacidade</a>, e declaro ciência das <a href="condicoes-gerais/index.html" target="_blank" rel="noopener noreferrer">Condições Gerais</a>.</p><p id="geniagroFormStatus" class="save-status" role="status" aria-live="polite"></p></div>
