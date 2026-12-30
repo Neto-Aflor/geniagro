@@ -4,7 +4,7 @@
   const homologacaoLocal = location.protocol === 'file:' ||
     ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   // Habilitar somente após homologar a RPC, o Gateway e os textos legais.
-  const novosFluxosAtivos = false;
+  const novosFluxosAtivos = true;
   const ROTA_SOLICITACAO = 'https://ia-flow-gateway.analderneto.workers.dev/public/geniagro';
   const modal = document.getElementById('geniagroModal');
   const form = document.getElementById('geniagroForm');
