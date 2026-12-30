@@ -1,8 +1,10 @@
-/* AFlow: fechamento com confirmação e formatPhoneLiteBR adaptados.
-   Envio público preparado, desabilitado até a integração ser autorizada. */
+/* AFlow: fechamento com confirmação e formatPhoneLiteBR adaptados. */
 (() => {
   'use strict';
-  const ENVIO_ATIVO = true;
+  const homologacaoLocal = location.protocol === 'file:' ||
+    ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  // Habilitar somente após homologar a RPC, o Gateway e os textos legais.
+  const novosFluxosAtivos = false;
   const ROTA_SOLICITACAO = 'https://ia-flow-gateway.analderneto.workers.dev/public/geniagro';
   const modal = document.getElementById('geniagroModal');
   const form = document.getElementById('geniagroForm');
@@ -12,6 +14,16 @@
   const status = document.getElementById('geniagroFormStatus');
   const productList = document.getElementById('gProductList');
   const addProductButton = document.getElementById('gAddProduct');
+  const commercialFields = document.getElementById('gComercialSection');
+  const intent = document.getElementById('gIntencao');
+  const itemType = document.getElementById('gTipoItem');
+  const category = form.elements.produto_servico;
+  const productOptions = [...category.options].slice(1);
+  const productUnitOptions = [...productList.querySelector('[data-product-field="unit"]').options].slice(1);
+  const serviceCategories = ['Torrefação', 'Educação e capacitação', 'Outros serviços'];
+  const serviceUnits = ['horas', 'dias', 'sessões', 'turmas', 'unidades', 'Outro'];
+  const integrationNote = document.getElementById('geniagroIntegrationNote');
+  const productNote = integrationNote.textContent;
   const availabilityField = document.createElement('div');
   availabilityField.className = 'mfield';
   availabilityField.hidden = true;
@@ -70,7 +82,7 @@
 
   function updateObservationScript() {
     if (observationsEdited) return;
-    initialObservations = observationScripts[form.elements.produto_servico.value]?.[form.dataset.modalidade] || '';
+    initialObservations = isService() ? '' : observationScripts[category.value]?.[form.dataset.modalidade] || '';
     observationsField.value = initialObservations;
   }
 
@@ -127,22 +139,21 @@
     successText.textContent = '';
   }
 
-  function showSuccessNotice() {
+  function showSuccessNotice(apenasCadastro) {
     hideSuccessNotice();
     successNotice.hidden = false;
-    successTitle.textContent = 'Solicitação enviada com sucesso!';
+    successTitle.textContent = apenasCadastro ? 'Cadastro institucional recebido!' : 'Solicitação enviada com sucesso!';
     successText.textContent = 'Recebemos suas informações. Nossa equipe entrará em contato.';
     successTimer = setTimeout(hideSuccessNotice, 7000);
   }
 
   function hasFilledData() {
-    const category = form.elements.produto_servico;
-    const initialCategory = opener?.dataset.geniagroProductCategory || '';
-    return fields().some(field => field === observationsField
+    const initialCategory = opener?.dataset.geniagroProductCategory || opener?.dataset.geniagroServiceCategory || '';
+    return fields().some(field => !field.matches(':disabled') && field !== itemType && (field === observationsField
       ? field.value.trim() !== '' && field.value !== initialObservations
       : field === category
       ? field.value !== '' && field.value !== initialCategory
-      : field.value.trim() !== '');
+      : field.value.trim() !== ''));
   }
 
   function clearStatus() {
@@ -150,8 +161,12 @@
     status.className = 'save-status';
   }
 
+  function confirmDiscard(action) {
+    return window.confirm('Há dados preenchidos. Deseja ' + action + '?');
+  }
+
   function closeModal() {
-    if (hasFilledData() && !window.confirm('Há dados preenchidos. Deseja sair e descartá-los?')) return;
+    if (hasFilledData() && !confirmDiscard('sair e descartá-los')) return;
     modal.close();
   }
 
@@ -167,17 +182,91 @@
     }
   }
 
-  function updateCommercialConditions() {
-    const sale = form.dataset.modalidade === 'Venda';
-    document.getElementById('gComercialTitle').textContent = sale ? 'Sobre a venda' : 'Sobre a compra';
-    productList.querySelectorAll('[data-product-row]').forEach(row => {
-      setConditionalField(row.querySelector('[data-product-field="price"]'), sale, true);
+  function isInstitution() {
+    return form.dataset.formMode === 'institution';
+  }
+
+  function isService() {
+    return form.dataset.itemType === 'service';
+  }
+
+  function resetItems() {
+    productList.querySelectorAll('[data-product-row]:not(:first-child)').forEach(row => row.remove());
+    productList.firstElementChild.querySelectorAll('input, select').forEach(field => {
+      field.value = '';
+      field.setCustomValidity('');
+      field.removeAttribute('aria-invalid');
     });
-    document.getElementById('gEntregaSection').hidden = !sale;
-    setConditionalField('gDisponibilidade', sale, true);
-    setConditionalField('gEntrega', sale, true);
-    setConditionalField('gSiteRede', sale);
-    const delivery = sale && document.getElementById('gEntrega').value === 'Sim';
+    nextProductId = 1;
+  }
+
+  function setItemType(type) {
+    if (form.dataset.itemType === type) return;
+    form.dataset.itemType = type;
+    resetItems();
+    category.replaceChildren(new Option('Selecione', ''), ...(isService()
+      ? serviceCategories.map(label => new Option(label))
+      : productOptions.map(option => option.cloneNode(true))));
+    const units = productList.querySelector('[data-product-field="unit"]');
+    units.replaceChildren(new Option('Selecione', ''), ...(isService()
+      ? serviceUnits.map(label => new Option(label))
+      : productUnitOptions.map(option => option.cloneNode(true))));
+  }
+
+  function setLabel(id, text) {
+    document.querySelector('label[for="' + id + '"]').textContent = text;
+  }
+
+  function updateItemConditions(row, sale, service) {
+    const field = name => row.querySelector('[data-product-field="' + name + '"]');
+    const label = input => row.querySelector('label[for="' + input.id + '"]');
+    const hasMeasure = !service || field('measurement').value === 'incluir';
+    const hasPrice = service ? field('pricing').value === 'valor' : sale;
+    setConditionalField(field('measurement'), service, service);
+    setConditionalField(field('pricing'), service, service);
+    setConditionalField(field('quantity'), hasMeasure, hasMeasure);
+    setConditionalField(field('unit'), hasMeasure, hasMeasure);
+    setConditionalField(field('price'), hasPrice, hasPrice);
+    label(field('name')).textContent = service ? 'Serviço *' : 'Produto *';
+    if (service) field('name').placeholder = 'Especifique o serviço';
+    else field('name').removeAttribute('placeholder');
+    label(field('price')).textContent = service ? 'Valor (R$) *' : 'Preço por unidade (R$) *';
+    const priceHelp = row.querySelector('.product-price .solicitation-tooltip');
+    priceHelp.textContent = service ? 'Informe o valor do serviço.' : 'Se variar, informe um valor médio ou praticado hoje.';
+    row.querySelector('.product-price .solicitation-help-toggle').setAttribute('aria-label',
+      service ? 'Mostrar instruções para o valor do serviço' : 'Mostrar instruções para o preço por unidade');
+  }
+
+  function updateCommercialConditions() {
+    const institutional = isInstitution();
+    const service = isService();
+    const commercial = !institutional || Boolean(form.dataset.modalidade);
+    const sale = form.dataset.modalidade === 'Venda';
+    commercialFields.hidden = !commercial;
+    commercialFields.disabled = !commercial;
+    document.getElementById('gInstitutionalIntent').hidden = !institutional;
+    intent.disabled = !institutional;
+    setConditionalField(itemType, institutional && commercial, institutional && commercial);
+    if (itemType.disabled) itemType.value = 'product';
+    setLabel('gEmpresa', institutional ? 'Nome da instituição *' : 'Empresa *');
+    setLabel('gCargo', institutional ? 'Posição na instituição' : 'Posição na empresa');
+    document.getElementById('gEndereco').required = commercial && !service;
+    setLabel('gEndereco', !commercial ? 'Endereço (opcional)' : service ? 'Local de execução (opcional)'
+      : sale ? 'Localização de fornecimento *' : 'Endereço de entrega *');
+    setLabel('gProduto', service ? 'Categoria principal do serviço *' : 'Categoria principal do produto *');
+    document.getElementById('gCategoriaHelp').textContent = service
+      ? 'Selecione a categoria predominante dos serviços desta solicitação.'
+      : 'Selecione a categoria predominante. Você pode incluir produtos de outras categorias.';
+    document.getElementById('gComercialTitle').textContent = sale ? 'Sobre a venda' : 'Sobre a compra';
+    document.getElementById('gListaTitle').textContent = service ? 'Lista de serviços' : 'Lista de produtos';
+    addProductButton.textContent = service ? 'Adicionar serviço' : 'Adicionar produto';
+    productList.querySelectorAll('[data-product-row]').forEach(row => updateItemConditions(row, sale, service));
+    const productSale = commercial && sale && !service;
+    document.getElementById('gEntregaSection').hidden = !productSale;
+    setConditionalField('gDisponibilidade', productSale, productSale);
+    setConditionalField('gEntrega', productSale, productSale);
+    setConditionalField('gSiteRede', productSale);
+    const delivery = productSale && document.getElementById('gEntrega').value === 'Sim';
     setConditionalField('gRegiaoEntrega', delivery, true);
     setConditionalField('gFrete', delivery, true);
   }
@@ -187,7 +276,7 @@
     rows.forEach((row, index) => {
       const removeButton = row.querySelector('.product-remove');
       removeButton.hidden = index === 0;
-      removeButton.setAttribute('aria-label', `Excluir produto ${index + 1}`);
+      removeButton.setAttribute('aria-label', `Excluir ${isService() ? 'serviço' : 'produto'} ${index + 1}`);
     });
     addProductButton.hidden = rows.length >= 5;
   }
@@ -237,22 +326,35 @@
     addProductButton.focus();
   });
 
-  document.querySelectorAll('[data-geniagro-modal]').forEach(trigger => {
+  document.querySelectorAll('[data-geniagro-modal], [data-geniagro-service], [data-geniagro-institution]').forEach(trigger => {
+    const institutional = trigger.hasAttribute('data-geniagro-institution');
+    const service = Boolean(trigger.dataset.geniagroService);
+    const novoFluxo = institutional || service;
+    if (novoFluxo && !homologacaoLocal && !novosFluxosAtivos) return;
+    if (novoFluxo) trigger.disabled = false;
     trigger.addEventListener('click', event => {
       event.preventDefault();
       hideSuccessNotice();
       closeHelp();
       opener = trigger;
-      // Modalidade definida exclusivamente pelo CTA, sem campo adicional.
-      form.dataset.modalidade = trigger.dataset.geniagroModal;
-      form.elements.produto_servico.value = trigger.dataset.geniagroProductCategory || '';
+      form.dataset.formMode = institutional ? 'institution' : service ? 'service' : 'product';
+      form.dataset.modalidade = trigger.dataset.geniagroModal || trigger.dataset.geniagroService || '';
+      setItemType(service ? 'service' : 'product');
+      category.value = trigger.dataset.geniagroProductCategory || trigger.dataset.geniagroServiceCategory || '';
       initialObservations = '';
       observationsEdited = false;
       updateObservationScript();
-      titleText.textContent = form.dataset.modalidade === 'Compra' ? 'Quero comprar' : 'Quero vender';
-      document.querySelector('label[for="gEndereco"]').textContent = form.dataset.modalidade === 'Compra'
-        ? 'Endereço de entrega *' : 'Localização de fornecimento *';
+      const sale = form.dataset.modalidade === 'Venda';
+      titleText.textContent = institutional ? 'Cadastrar instituição'
+        : service ? (sale ? 'Oferecer serviços' : 'Contratar serviços') : (sale ? 'Quero vender' : 'Quero comprar');
+      integrationNote.textContent = homologacaoLocal
+        ? 'Homologação local. Você pode preencher e validar o formulário. Nenhum dado será enviado.'
+        : productNote;
+      form.querySelector('.consent-note').hidden = novoFluxo && homologacaoLocal;
+      submitButton.textContent = institutional ? (homologacaoLocal ? 'Validar cadastro' : 'Enviar cadastro')
+        : service && homologacaoLocal ? 'Validar solicitação' : 'Enviar solicitação';
       updateCommercialConditions();
+      updateProductControls();
       previousOverflow = document.body.style.overflow;
       document.body.style.overflow = 'hidden';
       modal.showModal();
@@ -344,11 +446,12 @@
     form.reset();
     initialObservations = '';
     observationsEdited = false;
-    productList.querySelectorAll('[data-product-row]:not(:first-child)').forEach(row => row.remove());
-    nextProductId = 1;
-    updateProductControls();
+    resetItems();
     delete form.dataset.modalidade;
+    delete form.dataset.formMode;
+    setItemType('product');
     updateCommercialConditions();
+    updateProductControls();
     fields().forEach(field => {
       field.setCustomValidity('');
       field.removeAttribute('aria-invalid');
@@ -390,7 +493,7 @@
 
   function validateField(field) {
     field.setCustomValidity('');
-    if (field.disabled) {
+    if (field.matches(':disabled')) {
       field.removeAttribute('aria-invalid');
       return true;
     }
@@ -414,6 +517,7 @@
 
   form.addEventListener('input', event => {
     const field = event.target;
+    if (field === itemType) return;
     if (field === observationsField) observationsEdited = true;
     if (field.dataset.productField === 'price') field.value = maskMoneyBR(field.value);
     clearStatus();
@@ -425,7 +529,29 @@
     }
   });
   form.addEventListener('change', event => {
-    if (event.target === form.elements.produto_servico) updateObservationScript();
+    if (event.target === category) updateObservationScript();
+    if (event.target === itemType && itemType.value !== form.dataset.itemType) {
+      const hasItems = [...productList.querySelectorAll('[data-product-field]:enabled')]
+        .some(field => field.value.trim() !== '');
+      if (hasItems && !confirmDiscard('trocar o tipo e descartar os itens')) {
+        itemType.value = form.dataset.itemType;
+        return;
+      }
+    }
+    if (event.target === intent || event.target === itemType) {
+      closeHelp();
+      form.dataset.modalidade = intent.value;
+      setItemType(itemType.value || 'product');
+      updateCommercialConditions();
+      updateProductControls();
+      if (intent.value) updateObservationScript();
+      clearStatus();
+    }
+    if (['measurement', 'pricing'].includes(event.target.dataset.productField)) {
+      closeHelp();
+      updateItemConditions(event.target.closest('[data-product-row]'), form.dataset.modalidade === 'Venda', isService());
+      clearStatus();
+    }
     if (event.target.id === 'gEntrega') {
       clearStatus();
       updateCommercialConditions();
@@ -470,10 +596,29 @@
     return lines.join('\n').trim();
   }
 
+  function montarDescricaoServicos() {
+    const lines = ['SERVIÇOS', ''];
+    const quantityFormat = new Intl.NumberFormat('pt-BR', { useGrouping: false, maximumFractionDigits: 20 });
+    const priceFormat = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+    productList.querySelectorAll('[data-product-row]').forEach((row, index) => {
+      const value = kind => row.querySelector(`[data-product-field="${kind}"]`).value.trim();
+      lines.push(`${index + 1}. ${value('name')}`);
+      if (value('measurement') === 'incluir') {
+        lines.push(`Quantidade: ${quantityFormat.format(Number(value('quantity')))} ${value('unit')}`);
+      }
+      const price = value('pricing') === 'valor'
+        ? priceFormat.format(parseMoneyNumber(value('price'))).replace(/\u00a0/g, ' ') : 'Sob consulta';
+      lines.push(`Valor: ${price}`, '');
+    });
+    const observations = observationsField.value.trim();
+    if (observations) lines.push('OBSERVAÇÕES', observations);
+    return lines.join('\n').trim();
+  }
+
   function montarSolicitacao() {
     const data = new FormData(form);
     const texto = key => String(data.get(key) ?? '');
-    return {
+    const identificacao = {
       nome: texto('nome'),
       empresa: texto('empresa'),
       cargo: texto('cargo'),
@@ -482,10 +627,15 @@
       uf: texto('uf'),
       contato: texto('contato'),
       email: texto('email'),
+      ...(isInstitution() ? { finalidade: 'institucional' } : {}),
+    };
+    if (isInstitution() && !form.dataset.modalidade) return identificacao;
+    return {
+      ...identificacao,
       categoria: form.dataset.modalidade || '',
       produto_servico: texto('produto_servico'),
       tipo_negocio: texto('tipo_negocio'),
-      campo_pers_01: montarDescricaoComercial(),
+      campo_pers_01: isService() ? montarDescricaoServicos() : montarDescricaoComercial(),
     };
   }
 
@@ -505,21 +655,23 @@
       invalid[0].reportValidity();
       return;
     }
-    if (!ENVIO_ATIVO) return;
+    if (homologacaoLocal || (!novosFluxosAtivos && form.dataset.formMode !== 'product')) return;
 
     envioEmAndamento = true;
     submitButton.disabled = true;
     status.textContent = 'Enviando solicitação...';
     try {
+      const payload = montarSolicitacao();
+      const apenasCadastro = payload.finalidade === 'institucional' && !payload.categoria;
       const response = await fetch(ROTA_SOLICITACAO, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(montarSolicitacao()),
+        body: JSON.stringify(payload),
       });
       const result = await response.json();
       if (!response.ok || result?.success !== true) throw new Error('envio_nao_confirmado');
       modal.close();
-      showSuccessNotice();
+      showSuccessNotice(apenasCadastro);
     } catch {
       status.className = 'save-status err';
       status.textContent = 'Não foi possível confirmar o envio. Verifique antes de tentar novamente.';
